@@ -111,9 +111,11 @@ type AuthDomainSetupResponse struct {
 
 type DNSVerificationResponse struct {
 	Records struct {
-		DKIM bool `json:"dkim"`
-		SPF  bool `json:"spf"`
-		MX   bool `json:"mx"`
+		DKIM  bool `json:"dkim"`
+		SPF   bool `json:"spf"`
+		MX    bool `json:"mx"`
+		A     bool `json:"a"`
+		Dmarc bool `json:"dmarc"`
 	} `json:"records"`
 }
 
@@ -404,6 +406,114 @@ type WebhookTestResponse struct {
 		ResponseStatus int    `json:"response_status"`
 		ResponseTime   int    `json:"response_time"`
 	} `json:"data"`
+}
+
+// DomainAPIKey describes the API key configured for a domain. The secret itself
+// is only ever returned when the key is generated.
+type DomainAPIKey struct {
+	HasKey          bool     `json:"has_key"`
+	APIKeyPrefix    *string  `json:"api_key_prefix"`
+	APIScopes       []string `json:"api_scopes"`
+	FullAccess      bool     `json:"full_access"`
+	AvailableScopes []string `json:"available_scopes"`
+}
+
+// DomainAPIKeyResponse is returned when reading the API key status of a domain.
+type DomainAPIKeyResponse struct {
+	APIResponse
+	Data DomainAPIKey `json:"data"`
+}
+
+// DomainAPIKeyGenerateRequest generates a domain API key. Omit Scopes (or pass
+// a nil pointer) to keep the legacy unrestricted key; pass a pointer to an empty
+// slice to create a key that can authenticate but is denied every scoped endpoint.
+type DomainAPIKeyGenerateRequest struct {
+	Scopes *[]string `json:"scopes,omitempty"`
+}
+
+// DomainAPIKeyGenerateResponse carries the only copy of the generated secret.
+type DomainAPIKeyGenerateResponse struct {
+	APIResponse
+	APIKey    string    `json:"api_key"`
+	APISecret string    `json:"api_secret"`
+	APIScopes *[]string `json:"api_scopes"`
+}
+
+// DomainAPIKeyScopesRequest replaces the scopes of a domain API key. A nil
+// Scopes pointer restores unrestricted access.
+type DomainAPIKeyScopesRequest struct {
+	Scopes *[]string `json:"scopes,omitempty"`
+}
+
+// DomainAPIKeyScopesResponse is returned after the scopes are replaced.
+type DomainAPIKeyScopesResponse struct {
+	APIResponse
+	APIScopes *[]string `json:"api_scopes"`
+}
+
+// UserAPIToken describes an additional API token of the authenticated user. The
+// secret is only ever returned when the token is created or regenerated.
+type UserAPIToken struct {
+	ID               int64    `json:"id"`
+	Name             string   `json:"name"`
+	TokenPrefix      string   `json:"token_prefix"`
+	Scopes           []string `json:"scopes"`
+	Domains          []string `json:"domains"`
+	FullDomainAccess bool     `json:"full_domain_access"`
+	FullAccess       bool     `json:"full_access"`
+	IsActive         bool     `json:"is_active"`
+	ExpiresAt        *string  `json:"expires_at"`
+	LastUsedAt       *string  `json:"last_used_at"`
+	AvailableScopes  []string `json:"available_scopes"`
+}
+
+// UserAPITokenCreateRequest creates a user API token. Name is required. Omit
+// Scopes/Domains (nil pointers) for an unrestricted token that may use every
+// domain of the user.
+type UserAPITokenCreateRequest struct {
+	Name      string    `json:"name"`
+	Scopes    *[]string `json:"scopes,omitempty"`
+	Domains   *[]string `json:"domains,omitempty"`
+	ExpiresAt *string   `json:"expires_at,omitempty"`
+}
+
+// UserAPITokenCreateResponse carries the only copy of the new token secret.
+type UserAPITokenCreateResponse struct {
+	APIResponse
+	Token string       `json:"token"`
+	Data  UserAPIToken `json:"data"`
+}
+
+// UserAPITokenListResponse lists the user API tokens without secrets.
+type UserAPITokenListResponse struct {
+	APIResponse
+	Data []UserAPIToken `json:"data"`
+}
+
+// UserAPITokenRegenerateResponse carries the only copy of the rotated secret.
+type UserAPITokenRegenerateResponse struct {
+	APIResponse
+	Token string       `json:"token"`
+	Data  UserAPIToken `json:"data"`
+}
+
+// UserAPITokenScopesRequest replaces the scopes and/or domain allowlist of a
+// token. A nil Scopes pointer restores unrestricted access; a nil Domains
+// pointer leaves the allowlist unchanged.
+type UserAPITokenScopesRequest struct {
+	Scopes  *[]string `json:"scopes,omitempty"`
+	Domains *[]string `json:"domains,omitempty"`
+}
+
+// UserAPITokenScopesResponse is returned after the scopes are replaced.
+type UserAPITokenScopesResponse struct {
+	APIResponse
+	Data UserAPIToken `json:"data"`
+}
+
+// UserAPITokenRevokeResponse is returned when a token is revoked.
+type UserAPITokenRevokeResponse struct {
+	APIResponse
 }
 
 type Headers map[string]string

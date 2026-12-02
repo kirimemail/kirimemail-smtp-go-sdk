@@ -450,6 +450,75 @@ if quota.Data.UsagePercentage > 90.0 {
 }
 ```
 
+### User API Tokens
+
+User API tokens are additional credentials for the authenticated user, with
+their own scopes and optional domain allowlist. The secret is returned only
+once, when the token is created or regenerated.
+
+```go
+// List tokens (secrets are never included)
+tokens, err := client.User().ListAPITokens()
+for _, token := range tokens.Data {
+    fmt.Printf("%d %s (%s) active=%t\n", token.ID, token.Name, token.TokenPrefix, token.IsActive)
+}
+
+// Create a scoped token limited to one domain
+token, err := client.User().CreateAPIToken(smtpsdk.UserAPITokenCreateRequest{
+    Name:    "CI deploy key",
+    Scopes:  &[]string{"logs:read"},
+    Domains: &[]string{"example.com"},
+    ExpiresAt: smtpsdk.StringPtr("2027-01-01T00:00:00Z"),
+})
+fmt.Printf("Store this secret now: %s\n", token.Token)
+
+// Replace scopes and the domain allowlist
+updated, err := client.User().UpdateAPITokenScopes(token.Data.ID, smtpsdk.UserAPITokenScopesRequest{
+    Scopes: &[]string{"logs:read", "messages:write"},
+})
+
+// Rotate the secret, keeping name, scopes, domains and expiry
+rotated, err := client.User().RegenerateAPIToken(token.Data.ID)
+fmt.Printf("New secret: %s\n", rotated.Token)
+
+// Revoke the token (the record is kept for auditing)
+err = client.User().RevokeAPIToken(token.Data.ID)
+```
+
+Scope semantics: omitting `Scopes` (nil pointer) grants unrestricted access,
+an empty slice denies every scoped endpoint, and omitting `Domains` leaves the
+allowlist unchanged. The token's `AvailableScopes` lists the scopes that may be
+assigned.
+
+## API Keys
+
+Manage the API key configured for a domain. The secret is returned only when the
+key is generated.
+
+```go
+// Read key status: has_key, api_key_prefix, api_scopes, full_access
+key, err := client.APIKeys().Get("example.com")
+if key.Data.HasKey {
+    fmt.Printf("Key %s, scopes %v (unrestricted=%t)\n",
+        *key.Data.APIKeyPrefix, key.Data.APIScopes, key.Data.FullAccess)
+}
+
+// Generate a key with permission scopes
+generated, err := client.APIKeys().Create("example.com", &smtpsdk.DomainAPIKeyGenerateRequest{
+    Scopes: &[]string{"messages:write", "logs:read"},
+})
+fmt.Printf("Store the secret now: %s\n", generated.APISecret)
+
+// Use the generated key for domain-scoped authentication
+keyClient := smtpsdk.NewClient(generated.APIKey, generated.APISecret)
+
+// Replace scopes; nil restores the legacy unrestricted key
+err = client.APIKeys().UpdateScopes("example.com", smtpsdk.DomainAPIKeyScopesRequest{})
+
+// Revoke the key
+err = client.APIKeys().Revoke("example.com")
+```
+
 ## Client Configuration
 
 ### Custom HTTP Client

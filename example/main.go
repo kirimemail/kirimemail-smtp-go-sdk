@@ -41,5 +41,19 @@ func main() {
 		} else {
 			fmt.Printf("Quota: %d/%d (%.1f%%)\n", quota.Data.CurrentQuota, quota.Data.MaxQuota, quota.Data.UsagePercentage)
 		}
+
+		apiKey, err := client.APIKeys().Get(domain.Domain)
+		if err != nil {
+			log.Printf("Failed to get API key status: %v", err)
+		} else {
+			fmt.Printf("Domain API key configured: %v\n", apiKey.Data.HasKey)
+		}
+
+		tokens, err := client.User().ListAPITokens()
+		if err != nil {
+			log.Printf("Failed to list API tokens: %v", err)
+		} else {
+			fmt.Printf("Found %d API tokens\n", len(tokens.Data))
+		}
 	}
 }
