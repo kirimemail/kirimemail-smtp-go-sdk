@@ -180,6 +180,57 @@ fmt.Printf("Used: %d, Limit: %d\n", quota.Usage, quota.Limit)
 
 ---
 
+## Domain API Keys
+
+```go
+// Status (never returns the secret)
+key, err := client.APIKeys().Get("example.com")
+fmt.Printf("has_key=%v prefix=%v scopes=%v\n", key.Data.HasKey, key.Data.APIKeyPrefix, key.Data.APIScopes)
+
+// Generate: the secret is returned once only
+generated, err := client.APIKeys().Create("example.com", &smtpsdk.DomainAPIKeyGenerateRequest{
+    Scopes: &[]string{"messages:write", "logs:read"},
+})
+fmt.Println(generated.APIKey, generated.APISecret)
+
+// Replace scopes; nil restores unrestricted access, empty slice denies everything
+err = client.APIKeys().UpdateScopes("example.com", smtpsdk.DomainAPIKeyScopesRequest{})
+
+// Revoke
+err = client.APIKeys().Revoke("example.com")
+```
+
+---
+
+## User API Tokens
+
+```go
+// List (secrets are never returned)
+tokens, err := client.User().ListAPITokens()
+
+// Create with scopes, domain allowlist and expiry
+token, err := client.User().CreateAPIToken(smtpsdk.UserAPITokenCreateRequest{
+    Name:      "CI deploy key",
+    Scopes:    &[]string{"logs:read"},
+    Domains:   &[]string{"example.com"},
+    ExpiresAt: smtpsdk.StringPtr("2027-01-01T00:00:00Z"),
+})
+fmt.Println(token.Token) // returned once only
+
+// Replace scopes and/or allowlist
+updated, err := client.User().UpdateAPITokenScopes(token.Data.ID, smtpsdk.UserAPITokenScopesRequest{
+    Scopes: &[]string{"logs:read", "messages:write"},
+})
+
+// Rotate the secret
+rotated, err := client.User().RegenerateAPIToken(token.Data.ID)
+
+// Revoke
+err = client.User().RevokeAPIToken(token.Data.ID)
+```
+
+---
+
 ## Helper Functions
 
 ```go
