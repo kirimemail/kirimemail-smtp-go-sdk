@@ -145,6 +145,23 @@ type TracklinkVerificationResponse struct {
 	} `json:"records"`
 }
 
+type Ed25519StatusResponse struct {
+	APIResponse
+	Data struct {
+		Configured bool    `json:"configured"`
+		Selector   *string `json:"selector"`
+		Record     *string `json:"record"`
+	} `json:"data"`
+}
+
+type Ed25519GenerateResponse struct {
+	APIResponse
+	Data struct {
+		Selector string `json:"selector"`
+		Record   string `json:"record"`
+	} `json:"data"`
+}
+
 type Pagination struct {
 	Total  int `json:"total"`
 	Page   int `json:"page"`
