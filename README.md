@@ -90,6 +90,15 @@ tracklink, err := client.Domains().SetupTracklink("example.com", smtpsdk.Trackli
 
 // Verify tracking domain
 verification, err := client.Domains().VerifyTracklink("example.com")
+
+// ed25519 DKIM: read status, then generate the keypair
+ed25519, err := client.Domains().GetEd25519Status("example.com")
+if !ed25519.Data.Configured {
+    keys, err := client.Domains().GenerateEd25519Keys("example.com")
+    // Publish keys.Data.Record as a TXT record at
+    // keys.Data.Selector._domainkey.example.com, then verify.
+    fmt.Printf("selector: %s\n", keys.Data.Selector)
+}
 ```
 
 ## Credential Management
