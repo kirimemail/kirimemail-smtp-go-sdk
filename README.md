@@ -75,7 +75,7 @@ authDomain, err := client.Domains().SetupAuthDomain("example.com", smtpsdk.AuthD
     DKIMKeyLength: 2048,
 })
 
-// Verify mandatory DNS records (DKIM, SPF, MX)
+// Verify mandatory DNS records (ownership, DKIM, SPF; MX optional)
 verification, err := client.Domains().VerifyMandatoryRecords("example.com")
 fmt.Printf("DKIM: %v, SPF: %v, MX: %v\n", 
     verification.Records.DKIM, verification.Records.SPF, verification.Records.MX)
@@ -99,6 +99,14 @@ if !ed25519.Data.Configured {
     // keys.Data.Selector._domainkey.example.com, then verify.
     fmt.Printf("selector: %s\n", keys.Data.Selector)
 }
+
+// Rotate the primary RSA DKIM key (optional key length)
+rotated, err := client.Domains().RegenerateDKIMKey("example.com", smtpsdk.RSAKeyRegenerateRequest{})
+
+// Rotate the ownership verification code
+code, err := client.Domains().RegenerateVerificationCode("example.com")
+_ = rotated
+_ = code
 ```
 
 ## Credential Management
