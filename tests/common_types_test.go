@@ -11,11 +11,7 @@ func TestQuotaResponse(t *testing.T) {
 		APIResponse: smtpsdk.APIResponse{
 			Success: true,
 		},
-		Data: struct {
-			CurrentQuota    int     `json:"current_quota"`
-			MaxQuota        int     `json:"max_quota"`
-			UsagePercentage float64 `json:"usage_percentage"`
-		}{
+		Data: smtpsdk.Quota{
 			CurrentQuota:    9500,
 			MaxQuota:        10000,
 			UsagePercentage: 95.0,
@@ -41,11 +37,7 @@ func TestQuotaResponse_LowUsage(t *testing.T) {
 		APIResponse: smtpsdk.APIResponse{
 			Success: true,
 		},
-		Data: struct {
-			CurrentQuota    int     `json:"current_quota"`
-			MaxQuota        int     `json:"max_quota"`
-			UsagePercentage float64 `json:"usage_percentage"`
-		}{
+		Data: smtpsdk.Quota{
 			CurrentQuota:    1000,
 			MaxQuota:        10000,
 			UsagePercentage: 10.0,
@@ -62,11 +54,7 @@ func TestQuotaResponse_HighUsage(t *testing.T) {
 		APIResponse: smtpsdk.APIResponse{
 			Success: true,
 		},
-		Data: struct {
-			CurrentQuota    int     `json:"current_quota"`
-			MaxQuota        int     `json:"max_quota"`
-			UsagePercentage float64 `json:"usage_percentage"`
-		}{
+		Data: smtpsdk.Quota{
 			CurrentQuota:    500,
 			MaxQuota:        10000,
 			UsagePercentage: 95.0,

@@ -47,21 +47,24 @@ type CredentialResetPasswordResponse struct {
 }
 
 type Domain struct {
-	ID                int64  `json:"id"`
-	Domain            string `json:"domain"`
-	TracklinkDomain   string `json:"tracklink_domain"`
-	TracklinkVerified bool   `json:"tracklink_domain_is_verified"`
-	AuthVerified      bool   `json:"auth_domain_is_verified"`
-	DNSSelector       string `json:"dns_selector"`
-	DNSRecord         string `json:"dns_record"`
-	ClickTrack        bool   `json:"click_track"`
-	OpenTrack         bool   `json:"open_track"`
-	UnsubTrack        bool   `json:"unsub_track"`
-	IsVerified        bool   `json:"is_verified"`
-	Status            bool   `json:"status"`
-	CreatedAt         int64  `json:"created_at"`
-	ModifiedAt        int64  `json:"modified_at"`
-	SPFRecord         string `json:"spf_record"`
+	ID                 int64   `json:"id"`
+	Domain             string  `json:"domain"`
+	TracklinkDomain    string  `json:"tracklink_domain"`
+	TracklinkVerified  bool    `json:"tracklink_domain_is_verified"`
+	AuthVerified       bool    `json:"auth_domain_is_verified"`
+	DNSSelector        string  `json:"dns_selector"`
+	VerificationCode   string  `json:"verification_code"`
+	DNSRecord          string  `json:"dns_record"`
+	DNSSelectorEd25519 *string `json:"dns_selector_ed25519"`
+	DNSRecordEd25519   *string `json:"dns_record_ed25519"`
+	ClickTrack         bool    `json:"click_track"`
+	OpenTrack          bool    `json:"open_track"`
+	UnsubTrack         bool    `json:"unsub_track"`
+	IsVerified         bool    `json:"is_verified"`
+	Status             bool    `json:"status"`
+	CreatedAt          int64   `json:"created_at"`
+	ModifiedAt         int64   `json:"modified_at"`
+	SPFRecord          string  `json:"spf_record"`
 }
 
 type DomainCreateRequest struct {
@@ -72,7 +75,8 @@ type DomainCreateRequest struct {
 type DomainCreateResponse struct {
 	APIResponse
 	Data struct {
-		Domain string `json:"domain"`
+		Domain           string `json:"domain"`
+		VerificationCode string `json:"verification_code"`
 	} `json:"data"`
 }
 
@@ -111,11 +115,12 @@ type AuthDomainSetupResponse struct {
 
 type DNSVerificationResponse struct {
 	Records struct {
-		DKIM  bool `json:"dkim"`
-		SPF   bool `json:"spf"`
-		MX    bool `json:"mx"`
-		A     bool `json:"a"`
-		Dmarc bool `json:"dmarc"`
+		DKIM      bool `json:"dkim"`
+		SPF       bool `json:"spf"`
+		Ownership bool `json:"ownership"`
+		MX        bool `json:"mx"`
+		A         bool `json:"a"`
+		Dmarc     bool `json:"dmarc"`
 	} `json:"records"`
 }
 
@@ -159,6 +164,28 @@ type Ed25519GenerateResponse struct {
 	Data struct {
 		Selector string `json:"selector"`
 		Record   string `json:"record"`
+	} `json:"data"`
+}
+
+type RSAKeyRegenerateRequest struct {
+	DKIMKeyLength *int `json:"dkim_key_length,omitempty"`
+}
+
+type RSAKeyRegenerateResponse struct {
+	APIResponse
+	Data struct {
+		Domain    string `json:"domain"`
+		Selector  string `json:"selector"`
+		DNSRecord string `json:"dns_record"`
+		KeyLength int    `json:"key_length"`
+	} `json:"data"`
+}
+
+type VerificationCodeRegenerateResponse struct {
+	APIResponse
+	Data struct {
+		Domain           string `json:"domain"`
+		VerificationCode string `json:"verification_code"`
 	} `json:"data"`
 }
 
@@ -321,13 +348,26 @@ type LogMessageResponse struct {
 	Data []LogEntry `json:"data"`
 }
 
+type QuotaWindow struct {
+	Limit     int    `json:"limit"`
+	Used      int    `json:"used"`
+	Remaining *int   `json:"remaining"`
+	ResetAt   string `json:"reset_at"`
+}
+
+type Quota struct {
+	CurrentQuota    int          `json:"current_quota"`
+	MaxQuota        int          `json:"max_quota"`
+	UsagePercentage float64      `json:"usage_percentage"`
+	BillingMode     string       `json:"billing_mode"`
+	Configured      bool         `json:"configured"`
+	Hourly          *QuotaWindow `json:"hourly"`
+	Daily           *QuotaWindow `json:"daily"`
+}
+
 type QuotaResponse struct {
 	APIResponse
-	Data struct {
-		CurrentQuota    int     `json:"current_quota"`
-		MaxQuota        int     `json:"max_quota"`
-		UsagePercentage float64 `json:"usage_percentage"`
-	} `json:"data"`
+	Data Quota `json:"data"`
 }
 
 type Suppression struct {

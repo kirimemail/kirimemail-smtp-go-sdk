@@ -194,6 +194,34 @@ func (s *DomainsService) GenerateEd25519Keys(domain string) (*Ed25519GenerateRes
 	return &result, nil
 }
 
+func (s *DomainsService) RegenerateDKIMKey(domain string, req RSAKeyRegenerateRequest) (*RSAKeyRegenerateResponse, error) {
+	resp, err := s.client.doPost(fmt.Sprintf("/api/domains/%s/rsa/generate", domain), req)
+	if err != nil {
+		return nil, err
+	}
+
+	var result RSAKeyRegenerateResponse
+	if err := s.client.decodeResponse(resp, &result); err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}
+
+func (s *DomainsService) RegenerateVerificationCode(domain string) (*VerificationCodeRegenerateResponse, error) {
+	resp, err := s.client.doPost(fmt.Sprintf("/api/domains/%s/verification-code/generate", domain), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	var result VerificationCodeRegenerateResponse
+	if err := s.client.decodeResponse(resp, &result); err != nil {
+		return nil, err
+	}
+
+	return &result, nil
+}
+
 func (s *DomainsService) DeleteAuthDomain(domain string) error {
 	resp, err := s.client.doDelete(fmt.Sprintf("/api/domains/%s/auth-domain", domain))
 	if err != nil {
